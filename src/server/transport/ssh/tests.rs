@@ -116,6 +116,17 @@ fn base_args_append_client_options_after_managed_flags_and_skip_blanks() {
     std::fs::remove_dir_all(home).ok();
 }
 
+/// A failed shunt_home()/cm-dir setup must reach the caller as an
+/// error — not degrade to /dev/null ControlPath + a chmodded /tmp
+/// (the fallback once stripped /tmp's sticky bit).
+#[test]
+fn base_args_errs_when_home_unusable() {
+    let _h = crate::server::registry::tests::HOME_LOCK.lock().unwrap();
+    std::env::set_var("SHUNT_HOME", "/proc/shunt-cannot-exist");
+    assert!(SshTransport::base_args(&ssh_client()).is_err());
+    std::env::remove_var("SHUNT_HOME");
+}
+
 #[test]
 fn password_only_requires_sshpass_with_actionable_error() {
     let _g = ENV_LOCK.lock().unwrap();
@@ -361,17 +372,6 @@ fn ssh_exec_deadline_kills_hung_remote() {
     restore_path();
 }
 
-/// A failed shunt_home()/cm-dir setup must reach the caller as an
-/// error — not degrade to /dev/null ControlPath + a chmodded /tmp
-/// (the fallback once stripped /tmp's sticky bit).
-#[test]
-fn base_args_errs_when_home_unusable() {
-    let _h = crate::server::registry::tests::HOME_LOCK.lock().unwrap();
-    std::env::set_var("SHUNT_HOME", "/proc/shunt-cannot-exist");
-    assert!(SshTransport::base_args(&ssh_client()).is_err());
-    std::env::remove_var("SHUNT_HOME");
-}
-
 /// Install a fake `scp` ahead on PATH (same pattern as `fake_ssh`).
 fn fake_scp(script: &str) -> std::path::PathBuf {
     let dir = crate::testutil::tmp_base().join(format!("shunt-fakescp-{}", std::process::id()));
@@ -514,6 +514,27 @@ fn scp_uses_legacy_protocol_with_shell_quoted_paths() {
     }
 }
 
+#[test]
+fn scp_deadline_bails_without_retry() {
+    let _h = crate::server::registry::tests::HOME_LOCK.lock().unwrap();
+    let _g = ENV_LOCK.lock().unwrap();
+    let home = crate::testutil::tmp_base().join(format!("shunt-scp-home2-{}", std::process::id()));
+    std::env::set_var("SHUNT_HOME", &home);
+    std::env::set_var("SHUNT_SSH_EXEC_TIMEOUT_S", "1");
+    let dir = crate::testutil::tmp_base().join(format!("shunt-fakescp-out2-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let count = dir.join("count");
+    fake_scp(&format!("n=$(cat {0} 2>/dev/null || echo 0); echo $((n+1)) > {0}; sleep 30", count.display()));
+    let local = dir.join("bin");
+    std::fs::write(&local, "x").unwrap();
+    let err = SshTransport.copy_to(&ssh_client(), &local, "/remote/shunt").unwrap_err();
+    assert!(err.to_string().contains("timed out"), "{err}");
+    assert_eq!(std::fs::read_to_string(&count).unwrap().trim(), "1", "a hang is not a flap: no retry");
+    std::env::remove_var("SHUNT_SSH_EXEC_TIMEOUT_S");
+    std::env::remove_var("SHUNT_HOME");
+    restore_path();
+}
+
 /// pre_connect (design.md §4.1): fires once after the first
 /// rc-255, then the remaining retries ride whatever it
 /// established.
@@ -641,27 +662,6 @@ fn deadline_hang_does_not_trigger_pre_connect() {
     let err = SshTransport.exec(&c, &["status".into()], None).unwrap_err();
     assert!(err.to_string().contains("timed out"), "{err}");
     assert!(!marker.exists(), "a hang is not a reachability failure — the hook must not fire");
-    std::env::remove_var("SHUNT_SSH_EXEC_TIMEOUT_S");
-    std::env::remove_var("SHUNT_HOME");
-    restore_path();
-}
-
-#[test]
-fn scp_deadline_bails_without_retry() {
-    let _h = crate::server::registry::tests::HOME_LOCK.lock().unwrap();
-    let _g = ENV_LOCK.lock().unwrap();
-    let home = crate::testutil::tmp_base().join(format!("shunt-scp-home2-{}", std::process::id()));
-    std::env::set_var("SHUNT_HOME", &home);
-    std::env::set_var("SHUNT_SSH_EXEC_TIMEOUT_S", "1");
-    let dir = crate::testutil::tmp_base().join(format!("shunt-fakescp-out2-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    let count = dir.join("count");
-    fake_scp(&format!("n=$(cat {0} 2>/dev/null || echo 0); echo $((n+1)) > {0}; sleep 30", count.display()));
-    let local = dir.join("bin");
-    std::fs::write(&local, "x").unwrap();
-    let err = SshTransport.copy_to(&ssh_client(), &local, "/remote/shunt").unwrap_err();
-    assert!(err.to_string().contains("timed out"), "{err}");
-    assert_eq!(std::fs::read_to_string(&count).unwrap().trim(), "1", "a hang is not a flap: no retry");
     std::env::remove_var("SHUNT_SSH_EXEC_TIMEOUT_S");
     std::env::remove_var("SHUNT_HOME");
     restore_path();
