@@ -80,6 +80,7 @@ export const ko: Dict = {
   'res.gpuUtil': 'GPU 사용률',
   'res.vram': 'VRAM',
   'res.ram': 'RAM',
+  'res.disk': '디스크',
   'res.loadAvg': '평균 부하',
   'res.loadAvgTitle':
     '1분 시스템 평균 부하 — CPU를 두고 경쟁하는 runnable + uninterruptible task; 코어 수를 넘으면 대기 발생',

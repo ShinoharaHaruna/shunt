@@ -195,6 +195,16 @@ pub struct Resources {
     pub ram_free_mb: Option<u64>,
     #[serde(default)]
     pub load1: Option<f64>,
+    /// Disk usage of the filesystem holding the running binary
+    /// (`df -Pk` on `current_exe`): total and df-"Available" in MiB,
+    /// plus the mount point so a reader knows which partition the
+    /// numbers describe. Absent when df could not answer.
+    #[serde(default)]
+    pub disk_total_mb: Option<u64>,
+    #[serde(default)]
+    pub disk_free_mb: Option<u64>,
+    #[serde(default)]
+    pub disk_mount: Option<String>,
 }
 
 #[derive(Debug, Default, Serialize, Deserialize)]

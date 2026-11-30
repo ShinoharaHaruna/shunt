@@ -53,6 +53,12 @@ fn status_impl(a: &StatusArgs) -> Result<()> {
             let load = r.load1.map(|l| format!("{l:.2}")).unwrap_or_else(|| "?".into());
             println!("  ram: {free}/{total} GiB free   load1 {load}");
         }
+        if r.disk_total_mb.is_some() || r.disk_free_mb.is_some() {
+            let free = r.disk_free_mb.map(|m| format!("{:.1}", m as f64 / 1024.0)).unwrap_or_else(|| "?".into());
+            let total = r.disk_total_mb.map(|m| format!("{:.1}", m as f64 / 1024.0)).unwrap_or_else(|| "?".into());
+            let mount = r.disk_mount.as_deref().unwrap_or("?");
+            println!("  disk ({mount}): {free}/{total} GiB free");
+        }
     }
     let annotate = |d: &EntryDetail| -> String {
         let mut bits = Vec::new();

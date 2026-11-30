@@ -80,6 +80,7 @@ export const fr: Dict = {
   'res.gpuUtil': 'Util. GPU',
   'res.vram': 'VRAM',
   'res.ram': 'RAM',
+  'res.disk': 'Disque',
   'res.loadAvg': 'Charge moy.',
   'res.loadAvgTitle':
     'Charge système moyenne sur 1 min — tâches exécutables + non interruptibles en compétition pour le CPU ; au-dessus du nombre de cœurs, il y a mise en file',

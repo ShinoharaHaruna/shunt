@@ -80,6 +80,7 @@ export const zhTW: Dict = {
   'res.gpuUtil': 'GPU 使用率',
   'res.vram': 'VRAM',
   'res.ram': 'RAM',
+  'res.disk': '磁碟',
   'res.loadAvg': '平均負載',
   'res.loadAvgTitle': '1 分鐘系統平均負載 —— 可執行 + 不可中斷任務競爭 CPU；超過核心數表示排隊',
   'res.cores': '/ {n} 核心',

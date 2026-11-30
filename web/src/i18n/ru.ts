@@ -80,6 +80,7 @@ export const ru: Dict = {
   'res.gpuUtil': 'Загрузка GPU',
   'res.vram': 'VRAM',
   'res.ram': 'RAM',
+  'res.disk': 'Диск',
   'res.loadAvg': 'Средняя нагрузка',
   'res.loadAvgTitle':
     'Средняя нагрузка за 1 мин — выполняемые и непрерываемые задачи конкурируют за CPU; выше числа ядер означает очередь',

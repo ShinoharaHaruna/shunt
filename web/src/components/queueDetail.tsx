@@ -10,10 +10,22 @@ function barTone(pct: number): Tone {
   return pct > 95 ? 'rose' : pct > 80 ? 'amber' : 'signal'
 }
 
-function GaugeRow({ label, pct, display }: { label: string; pct: number | null; display: string }) {
+function GaugeRow({
+  label,
+  pct,
+  display,
+  title,
+}: {
+  label: string
+  pct: number | null
+  display: string
+  title?: string
+}) {
   return (
     <div className="flex items-center gap-3">
-      <span className="w-16 shrink-0 text-[11px] text-ink-4">{label}</span>
+      <span className="w-16 shrink-0 text-[11px] text-ink-4" title={title}>
+        {label}
+      </span>
       <Bar pct={pct} tone={pct != null ? barTone(pct) : 'zinc'} />
       <span className="num-display w-28 shrink-0 text-right text-base text-ink-1">{display}</span>
     </div>
@@ -27,6 +39,10 @@ export function ResourceBlock({ report, cores }: { report: StatusReport; cores?:
   const ramPct =
     r.ram_total_mb != null && r.ram_free_mb != null
       ? ((r.ram_total_mb - r.ram_free_mb) / r.ram_total_mb) * 100
+      : null
+  const diskPct =
+    r.disk_free_mb != null && r.disk_total_mb != null
+      ? ((r.disk_total_mb - r.disk_free_mb) / r.disk_total_mb) * 100
       : null
   return (
     <div className="mt-3 space-y-2.5">
@@ -67,6 +83,18 @@ export function ResourceBlock({ report, cores }: { report: StatusReport; cores?:
           display={
             r.ram_free_mb != null
               ? `${mibToGib(r.ram_total_mb - r.ram_free_mb)}/${mibToGib(r.ram_total_mb)}G`
+              : '—'
+          }
+        />
+      )}
+      {r.disk_total_mb != null && (
+        <GaugeRow
+          label={t('res.disk')}
+          title={r.disk_mount ?? undefined}
+          pct={diskPct}
+          display={
+            r.disk_free_mb != null
+              ? `${mibToGib(r.disk_total_mb - r.disk_free_mb)}/${mibToGib(r.disk_total_mb)}G`
               : '—'
           }
         />

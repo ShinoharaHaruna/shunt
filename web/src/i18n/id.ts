@@ -80,6 +80,7 @@ export const id: Dict = {
   'res.gpuUtil': 'Utilisasi GPU',
   'res.vram': 'vRAM',
   'res.ram': 'RAM',
+  'res.disk': 'Disk',
   'res.loadAvg': 'Load rata-rata',
   'res.loadAvgTitle':
     'Rata-rata load sistem 1 menit — tugas runnable + uninterruptible bersaing memperebutkan CPU; di atas jumlah core berarti mengantre',

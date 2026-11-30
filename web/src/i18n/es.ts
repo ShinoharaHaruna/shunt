@@ -80,6 +80,7 @@ export const es: Dict = {
   'res.gpuUtil': 'Uso de GPU',
   'res.vram': 'VRAM',
   'res.ram': 'RAM',
+  'res.disk': 'Disco',
   'res.loadAvg': 'Carga media',
   'res.loadAvgTitle':
     'Promedio de carga del sistema a 1 min — tareas ejecutables + ininterrumpibles compitiendo por CPU; por encima del número de núcleos significa espera en cola',

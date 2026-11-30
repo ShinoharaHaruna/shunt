@@ -80,6 +80,7 @@ export const ptBR: Dict = {
   'res.gpuUtil': 'Uso de GPU',
   'res.vram': 'VRAM',
   'res.ram': 'RAM',
+  'res.disk': 'Disco',
   'res.loadAvg': 'Load médio',
   'res.loadAvgTitle':
     'Média de carga do sistema em 1 min — tarefas executáveis + não interrompíveis disputando CPU; acima do número de núcleos significa enfileiramento',

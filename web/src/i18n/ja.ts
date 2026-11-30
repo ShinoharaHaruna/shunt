@@ -80,6 +80,7 @@ export const ja: Dict = {
   'res.gpuUtil': 'GPU 利用率',
   'res.vram': 'VRAM',
   'res.ram': 'RAM',
+  'res.disk': 'ディスク',
   'res.loadAvg': '負荷平均',
   'res.loadAvgTitle':
     '1分間のシステム負荷平均 — 実行可能および割り込み不可のタスクが CPU を争う;コア数を超えるとキューイングが発生',

@@ -84,20 +84,39 @@ fn nvidia_smi() -> Option<(Option<String>, Option<String>, Option<String>)> {
     Some((gpu, driver, cuda))
 }
 
-/// Parse `df -Pk` output: take the Available column (4th field) from
-/// the last line and convert 1 KiB blocks to GiB. `-P` forbids line
-/// wrapping, so the last line is always the data row; still fail
-/// gracefully on short/garbage lines.
-fn parse_df_pk(out: &str) -> Option<f64> {
+/// Parse `df -Pk` output into (total KiB, available KiB, mount point).
+/// `-P` forbids line wrapping, so the last line is always the data
+/// row; the mount point is everything from field 6 on — it can
+/// itself contain spaces. Still fail gracefully on short/garbage
+/// lines.
+fn parse_df_pk(out: &str) -> Option<(u64, u64, String)> {
     let line = out.lines().last()?;
-    let kib: u64 = line.split_whitespace().nth(3)?.parse().ok()?;
-    Some(kib as f64 / 1_048_576.0)
+    let f: Vec<&str> = line.split_whitespace().collect();
+    let total = f.get(1)?.parse().ok()?;
+    let avail = f.get(3)?.parse().ok()?;
+    let mount = f.get(5..).filter(|m| !m.is_empty())?.join(" ");
+    Some((total, avail, mount))
+}
+
+/// One `df -Pk` reading on the filesystem containing `path`:
+/// total / available MiB and the mount point.
+pub struct DiskStat {
+    pub total_mb: u64,
+    pub avail_mb: u64,
+    pub mount: String,
+}
+
+pub fn disk_stat(path: &str) -> Option<DiskStat> {
+    // POSIX `df -Pk`: busybox-compatible, unlike GNU-only -B1/--output.
+    let out = run("df", &["-Pk", path])?;
+    let (total_kib, avail_kib, mount) = parse_df_pk(&out)?;
+    Some(DiskStat { total_mb: total_kib / 1024, avail_mb: avail_kib / 1024, mount })
 }
 
 fn disk_free_gb(path: &str) -> Option<f64> {
-    // POSIX `df -Pk`: busybox-compatible, unlike GNU-only -B1/--output.
-    let out = run("df", &["-Pk", path])?;
-    parse_df_pk(&out)
+    // The 2-decimal rounding at the call site absorbs the MiB
+    // truncation done by `disk_stat`.
+    disk_stat(path).map(|s| s.avail_mb as f64 / 1024.0)
 }
 
 /// Can this box do root things: real root (`id -u` = 0) or
@@ -175,8 +194,22 @@ mod tests {
     fn parses_df_pk_output() {
         let out = "Filesystem     1024-blocks     Used Available Capacity Mounted on\n\
                    /dev/vda1        51473868 20971520  30502348      41% /\n";
-        let gb = parse_df_pk(out).unwrap();
-        assert!((gb - 30502348.0 / 1_048_576.0).abs() < 1e-9);
+        let (total, avail, mount) = parse_df_pk(out).unwrap();
+        assert_eq!(total, 51473868);
+        assert_eq!(avail, 30502348);
+        assert_eq!(mount, "/");
+    }
+
+    /// A mount point can itself contain spaces — `Mounted on` is the
+    /// LAST column, so everything from field 6 joins back together.
+    #[test]
+    fn parses_mount_with_spaces() {
+        let out = "Filesystem     1024-blocks     Used Available Capacity Mounted on\n\
+                   /dev/sdb1        1048576   524288   524288      50% /mnt/my disk\n";
+        let (total, avail, mount) = parse_df_pk(out).unwrap();
+        assert_eq!(total, 1048576);
+        assert_eq!(avail, 524288);
+        assert_eq!(mount, "/mnt/my disk");
     }
 
     #[test]

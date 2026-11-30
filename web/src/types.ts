@@ -74,6 +74,9 @@ export interface StatusReport {
     ram_total_mb: number | null
     ram_free_mb: number | null
     load1: number | null
+    disk_total_mb: number | null
+    disk_free_mb: number | null
+    disk_mount: string | null
   } | null
   pending_detail: EntryDetail[]
   running_detail: EntryDetail[]

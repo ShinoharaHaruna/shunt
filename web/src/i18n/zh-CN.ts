@@ -80,6 +80,7 @@ export const zhCN: Dict = {
   'res.gpuUtil': 'GPU 利用率',
   'res.vram': '显存',
   'res.ram': '内存',
+  'res.disk': '磁盘',
   'res.loadAvg': '平均负载',
   'res.loadAvgTitle': '1 分钟系统平均负载 —— 可运行 + 不可中断任务竞争 CPU；超过核心数意味着排队',
   'res.cores': '/ {n} 核',

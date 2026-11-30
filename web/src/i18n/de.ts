@@ -80,6 +80,7 @@ export const de: Dict = {
   'res.gpuUtil': 'GPU-Last',
   'res.vram': 'VRAM',
   'res.ram': 'RAM',
+  'res.disk': 'Disk',
   'res.loadAvg': 'Load avg',
   'res.loadAvgTitle':
     '1-Minuten-Load-Mittelwert — lauffähige + ununterbrechbare Tasks konkurrieren um CPU; über der Kernzahl bedeutet das Warten',

@@ -80,6 +80,7 @@ export const en = {
   'res.gpuUtil': 'GPU Util',
   'res.vram': 'vRAM',
   'res.ram': 'RAM',
+  'res.disk': 'Disk',
   'res.loadAvg': 'Load avg',
   'res.loadAvgTitle':
     '1-min system load average — runnable + uninterruptible tasks competing for CPU; above core count means queueing',

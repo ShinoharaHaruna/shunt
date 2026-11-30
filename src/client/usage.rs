@@ -59,6 +59,16 @@ pub fn system_resources() -> Resources {
         }
     }
     r.load1 = std::fs::read_to_string("/proc/loadavg").ok().and_then(|s| s.split_whitespace().next()?.parse().ok());
+    // Disk usage of the filesystem holding this binary: in a bootstrap
+    // deploy current_exe is <qroot>/bin/shunt, so the reading lands on
+    // the partition queue data shares (design.md §3.16).
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(d) = crate::client::probe::disk_stat(exe.to_string_lossy().as_ref()) {
+            r.disk_total_mb = Some(d.total_mb);
+            r.disk_free_mb = Some(d.avail_mb);
+            r.disk_mount = Some(d.mount);
+        }
+    }
     r
 }
 
