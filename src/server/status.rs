@@ -229,6 +229,14 @@ pub fn run_client(name: &str, json: bool) -> Result<()> {
         let queue = status.queues.values().next().unwrap();
         if let Some(report) = &queue.report {
             let mut report = report.clone();
+            // Shape discriminators: the envelope's failure and
+            // multi-queue shapes identify themselves with
+            // `client`/`reachable`; inject the same pair here so a
+            // consumer tells the shapes apart by uniform keys, not
+            // by the implicit presence of `queues`. Local overlay
+            // wins, same as `inactive`/`notes` below.
+            report["client"] = name.into();
+            report["reachable"] = true.into();
             if let Some(inactive) = &status.inactive {
                 report["inactive"] = serde_json::to_value(inactive)?;
             }

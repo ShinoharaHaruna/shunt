@@ -4,6 +4,28 @@ use shunt::proto::wire::PROTOCOL_VERSION;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+/// An ssh row whose transport is a fake `ssh` script: argv is
+/// ignored, the script decides stdout/stderr/exit.
+fn write_ssh_row(home: &Path, name: &str) {
+    let clients = home.join("clients");
+    std::fs::create_dir_all(&clients).unwrap();
+    std::fs::write(clients.join(format!("{name}.toml")), format!("name = \"{name}\"\nqroot = {:?}\ndeploy_root = {:?}\n\n[ssh]\nhost = \"127.0.0.1\"\nport = 22\nuser = \"u\"\n", home.join(format!("{name}-queue")).to_str().unwrap(), home.to_str().unwrap())).unwrap();
+}
+
+/// Install a fake `ssh` ahead on PATH; returns the dir to prepend.
+fn fake_ssh(tag: &str, script: &str) -> PathBuf {
+    let dir = common::tmp_base().join(format!("shunt-notes-fakessh-{tag}-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("ssh");
+    std::fs::write(&path, format!("#!/bin/sh\n{script}\n")).unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    dir
+}
+
 fn home(tag: &str) -> PathBuf {
     let dir = common::tmp_base().join(format!("shunt-status-notes-{tag}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
@@ -11,7 +33,17 @@ fn home(tag: &str) -> PathBuf {
 }
 
 fn shunt(home: &Path, args: &[&str]) -> Output {
-    Command::new(common::bin()).args(args).env("SHUNT_HOME", home).env("SHUNT_STATE", home.join("boxstate")).env_remove("SHUNT_ROOT").output().expect("shunt run failed")
+    shunt_on(home, args, None)
+}
+
+fn shunt_on(home: &Path, args: &[&str], path_extra: Option<&Path>) -> Output {
+    let mut c = Command::new(common::bin());
+    c.args(args).env("SHUNT_HOME", home).env("SHUNT_STATE", home.join("boxstate")).env_remove("SHUNT_ROOT");
+    if let Some(dir) = path_extra {
+        let old = std::env::var("PATH").unwrap_or_default();
+        c.env("PATH", format!("{}:{old}", dir.display()));
+    }
+    c.output().expect("shunt run failed")
 }
 
 fn run_ok(home: &Path, args: &[&str]) -> String {
@@ -38,6 +70,10 @@ fn status_client_single_queue_report_carries_notes() {
         assert_eq!(value["daemon"]["alive"], false);
         assert_eq!(value["notes"]["weights"], "/data/models");
         assert_eq!(value["notes"]["quirk"], "shared disk");
+        // Shape discriminators: the passthrough report identifies
+        // itself with the same pair the failure envelope uses.
+        assert_eq!(value["client"], "box");
+        assert_eq!(value["reachable"], true);
     }
     std::fs::remove_dir_all(home).unwrap();
 }
@@ -118,4 +154,20 @@ fn notes_survive_cli_updates_and_real_probe_merges() {
     run_ok(&home, &["client", "update", "box", "--no-notes"]);
     assert!(show().get("notes").is_none());
     std::fs::remove_dir_all(home).unwrap();
+}
+
+#[test]
+fn passthrough_discriminators_win_over_same_named_wire_fields() {
+    let home = home("collide");
+    write_ssh_row(&home, "box");
+    // A wire report that already carries `client` and `reachable`:
+    // the local overlay pair must win, exactly like inactive/notes.
+    let script = "echo '{\"protocol\":1,\"daemon\":{\"alive\":false,\"pid\":null,\"ver\":null,\"bin\":null},\"workers\":{\"value\":1,\"source\":\"row\"},\"running\":[],\"pending\":[],\"done_recent\":[],\"failed_recent\":[],\"stop\":false,\"shutdown\":{\"armed\":false,\"grace_s\":300,\"cmd\":null},\"client\":\"wire-said-this\",\"reachable\":false}'";
+    let fake = fake_ssh("collide", script);
+    let out = shunt_on(&home, &["status", "-c", "box", "--json"], Some(&fake));
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    let value: serde_json::Value = serde_json::from_str(&String::from_utf8(out.stdout).unwrap()).unwrap();
+    assert_eq!(value["client"], "box", "local client must win: {value}");
+    assert_eq!(value["reachable"], true, "local reachable must win: {value}");
+    std::fs::remove_dir_all(&home).unwrap();
 }
