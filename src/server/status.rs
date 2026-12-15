@@ -18,6 +18,12 @@ pub struct QueueStatus {
     pub report: Option<serde_json::Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
+    /// The remediation sentence for this queue's failure — the same
+    /// next step the text path appends to its error. JSON consumers
+    /// act programmatically, so the hint rides the envelope as a
+    /// field instead of living only in prose (design.md §4.1).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hint: Option<String>,
     /// §15 binary/libc verdict — `warn:`/`error:` prefixed detail,
     /// present only when not ok (a binary that answered can only be
     /// ok or warn; error is reserved for impossible reported state).
@@ -135,6 +141,14 @@ fn skipped_status(client: &ClientEntry, skip: ProbeSkip) -> ClientStatus {
     ClientStatus { reachable: false, queues: BTreeMap::new(), report: None, error: None, billing: client.billing.clone(), expire: (!client.expire.is_empty()).then(|| client.expire.clone()), expires_in_s: expires_left_s(client), connect_failures: (fails > 0).then_some(fails), endpoint_rotates: client.endpoint_rotates, facts: (!client.facts.is_empty()).then(|| client.facts.clone()), notes: client.notes.clone(), skip: Some(skip), inactive: registry::inactive_reason(client, fails) }
 }
 
+/// The one remediation sentence shared by both surfaces: the text
+/// path appends it to the error, the JSON envelope carries it as
+/// `QueueStatus.hint` — one spelling, so both consumers get the
+/// same next step.
+fn bootstrap_hint(client: &str) -> String {
+    format!("re-run `shunt client bootstrap {client}` if the queue binary is missing or stale")
+}
+
 /// Query one client; used by `status -c` and the aggregate loop. Explicit
 /// probes may bypass expiry/quarantine, but disabled rows never reach transport.
 pub fn query(t: &dyn Transport, client: &ClientEntry) -> ClientStatus {
@@ -155,12 +169,12 @@ pub fn query(t: &dyn Transport, client: &ClientEntry) -> ClientStatus {
                     // to `status -c` verbatim.
                     remote::StatusAnswer::Report { raw, report } => {
                         let compat = compat_of(&report, client);
-                        QueueStatus { qroot: queue.client.qroot, reachable: true, report: Some(raw), error: None, compat }
+                        QueueStatus { qroot: queue.client.qroot, reachable: true, report: Some(raw), error: None, hint: None, compat }
                     }
                     // Drift means the box DID answer — reachable
                     // stays true; only the payload was bad.
-                    remote::StatusAnswer::Drift(e) => QueueStatus { qroot: queue.client.qroot, reachable: true, report: None, error: Some(format!("bad status JSON: {e:#}")), compat: None },
-                    remote::StatusAnswer::Transport(e) | remote::StatusAnswer::ConnDown(e) => QueueStatus { qroot: queue.client.qroot, reachable: false, report: None, error: Some(format!("{e:#}")), compat: None },
+                    remote::StatusAnswer::Drift(e) => QueueStatus { qroot: queue.client.qroot, reachable: true, report: None, error: Some(format!("bad status JSON: {e:#}")), hint: Some(bootstrap_hint(&queue.client.name)), compat: None },
+                    remote::StatusAnswer::Transport(e) | remote::StatusAnswer::ConnDown(e) => QueueStatus { qroot: queue.client.qroot, reachable: false, report: None, error: Some(format!("{e:#}")), hint: Some(bootstrap_hint(&queue.client.name)), compat: None },
                 };
                 if let Some(error) = &status.error {
                     errors.push(format!("{}: {error}", queue.name));
@@ -230,7 +244,12 @@ pub fn run_client(name: &str, json: bool) -> Result<()> {
         // Preserve the existing text error for callers without --json.
         if !json {
             let reason = status.inactive.as_ref().map(|inactive| format!("; inactive: {inactive}")).unwrap_or_default();
-            anyhow::bail!("{}{reason}: {}; re-run `shunt client bootstrap {name}` if the queue binary is missing or stale", name, queue.error.as_deref().unwrap_or("queue status unavailable"));
+            // The envelope spells the same sentence as `hint`; the
+            // text path has always carried it — recomputing on a
+            // missing hint keeps a future construction arm from
+            // silently dropping the remediation here.
+            let hint = queue.hint.clone().unwrap_or_else(|| bootstrap_hint(name));
+            anyhow::bail!("{}{reason}: {}; {hint}", name, queue.error.as_deref().unwrap_or("queue status unavailable"));
         }
     }
     if json {

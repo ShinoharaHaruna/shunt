@@ -224,6 +224,7 @@ function QueueDetail({
       ) : (
         <Empty>
           {q.error ?? (q.reachable ? t('queue.waitingFirstProbe') : t('state.unreachable'))}
+          {q.hint && <span className="block pt-1">{q.hint}</span>}
         </Empty>
       )}
       <div className="mt-3">

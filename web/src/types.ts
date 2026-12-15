@@ -49,6 +49,8 @@ export interface QueueStatus {
   reachable: boolean
   report?: StatusReport | null
   error?: string | null
+  /** Remediation sentence carried alongside `error` on failure. */
+  hint?: string | null
   compat?: string | null
 }
 
