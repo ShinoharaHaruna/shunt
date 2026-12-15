@@ -8,6 +8,24 @@ use crate::cli::server::{client_add, vendor_template_dirs, ClientAddOpts};
 use crate::server::registry;
 use anyhow::Result;
 
+/// Shell syntax that marks a pasted snippet: whitespace would make
+/// one quoted arg a "command name", the rest is control flow the
+/// author meant the remote shell to parse. A deliberate literal
+/// (a spaced path, a glob) can trip the gate, but only together
+/// with the command-not-found verdict at the call site below.
+fn has_shell_syntax(a: &str) -> bool {
+    a.chars().any(|c| c.is_whitespace() || matches!(c, ';' | '|' | '&' | '(' | ')' | '<' | '>' | '$' | '`'))
+}
+
+/// The command-not-found verdict, per transport: ssh reports the
+/// remote shell's rc 127; loopback spawn fails ENOENT. Both
+/// formats are produced by this codebase (`transport::ssh::exec`,
+/// `transport::local`) — the rc token and the spawn context are
+/// ours, not remote prose.
+fn command_not_found(err: &str) -> bool {
+    err.contains("rc=127") || (err.contains("spawn ") && err.contains("No such file or directory"))
+}
+
 pub fn client(c: &ClientCmd) -> Result<()> {
     match &c.action {
         ClientAction::Add(a) => client_add(&a.name, a.template.as_deref(), ClientAddOpts { queue: a.queue.clone(), host: a.host.clone(), port: a.port, user: a.user.clone(), key: a.key.clone(), password: a.password.clone(), qroot: a.qroot.clone(), deploy_root: a.deploy_root.clone(), local: a.local, expire: a.expire.clone(), env_setup: a.env_setup.clone(), shell: a.shell.clone(), endpoint_rotates: a.endpoint_rotates, bin_path: a.bin_path.clone(), pre_connect: a.pre_connect.clone(), shared: a.shared, exit_on_idle: a.exit_on_idle, note: a.note.clone() }),
@@ -43,11 +61,38 @@ pub fn client(c: &ClientCmd) -> Result<()> {
                 notes_clear: *no_notes,
             },
         ),
-        ClientAction::Exec { name, cmd } => {
+        ClientAction::Exec { name, shell, cmd } => {
             let (c, t) = crate::server::transport::client_transport(name)?;
-            let out = t.exec(&c, cmd, None)?;
-            print!("{out}");
-            Ok(())
+            // `--shell` joins the args raw into one line. The `sh -c`
+            // wrap is the transport's own quoting doing the parsing:
+            // join_argv keeps every arg one remote word, the login
+            // shell then runs `sh -c '<joined>'`, so quoting stays
+            // centralized in the transport (design.md §5) and no new
+            // transport surface is minted for one CLI flag.
+            let argv: Vec<String> = if *shell { vec!["sh".into(), "-c".into(), cmd.join(" ")] } else { cmd.clone() };
+            // Dead-end hint, gated hard so it never names the wrong
+            // fix: only on the command-not-found verdict (rc 127 over
+            // ssh, a spawn ENOENT on loopback), only when some arg
+            // carries shell syntax, never on the documented `sh -c`
+            // wrapper (its metachar payload IS the snippet) or in
+            // --shell mode. A connection failure or a real command's
+            // own exit stays unhinted.
+            let wrapped = cmd.len() >= 2 && matches!(cmd[0].as_str(), "sh" | "bash" | "dash") && cmd[1] == "-c";
+            let trap = !*shell && !wrapped && cmd.iter().any(|a| has_shell_syntax(a));
+            match t.exec(&c, &argv, None) {
+                Ok(out) => {
+                    print!("{out}");
+                    Ok(())
+                }
+                Err(e) => {
+                    let msg = format!("{e:#}");
+                    if trap && command_not_found(&msg) {
+                        Err(e.context(format!("args are quoted per-arg, so shell syntax in them never reached the remote shell; pass --shell, or wrap the snippet: `shunt client exec {name} -- sh -c '<snippet>'`")))
+                    } else {
+                        Err(e)
+                    }
+                }
+            }
         }
         ClientAction::Hostkey { name } => {
             let c = registry::load_client(name)?;

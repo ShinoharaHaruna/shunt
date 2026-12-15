@@ -316,10 +316,20 @@ pub enum ClientAction {
     /// state + spool refs + project bindings move together
     Rename { old: String, new: String },
     /// Run an ad-hoc command on the box through the managed ssh
-    /// (mux + retries + our key/known_hosts — no flag soup)
+    /// (mux + retries + our key/known_hosts — no flag soup). Args
+    /// are quoted per-arg: one local arg = one remote word, shell
+    /// metachars neutralized. A snippet needs `--shell` or an
+    /// `sh -c` wrapper.
     Exec {
         name: String,
-        /// Command + args, e.g. `-- ls -la /root`
+        /// Join the args raw into one command line and parse it
+        /// with the remote shell (snippet mode: `id; nvidia-smi`).
+        /// Parsing happens under the remote `sh`; bash-only syntax
+        /// goes in as `bash -c '<snippet>'`
+        #[arg(long)]
+        shell: bool,
+        /// Command + args, e.g. `-- ls -la /root`; a snippet needs
+        /// `--shell` or `-- sh -c '<snippet>'`
         #[arg(trailing_var_arg = true, required = true)]
         cmd: Vec<String>,
     },
