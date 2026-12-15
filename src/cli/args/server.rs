@@ -222,7 +222,14 @@ pub enum ClientAction {
     /// List registered boxes
     Ls,
     /// Show one client row
-    Show { name: String },
+    Show {
+        name: String,
+        /// Print ssh.password verbatim. The default masks it as
+        /// `********` for transcript hygiene — programmatic access
+        /// reads the row file, which stays documented plaintext
+        #[arg(long)]
+        show_secrets: bool,
+    },
     /// Update SSH connection settings or dev-local notes.
     /// Endpoint changes clear connection state that would otherwise remain
     /// pinned to the old endpoint. Notes changes leave connection state alone.

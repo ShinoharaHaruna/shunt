@@ -120,8 +120,17 @@ pub fn client(c: &ClientCmd) -> Result<()> {
             }
             Ok(())
         }
-        ClientAction::Show { name } => {
-            let e = registry::load_client_entry(name)?;
+        ClientAction::Show { name, show_secrets } => {
+            let mut e = registry::load_client_entry(name)?;
+            // Transcript hygiene, not a security boundary: tmux
+            // scrollback and agent-session stdout record everything,
+            // so the password renders masked unless explicitly
+            // revealed. The row file stays documented plaintext —
+            // scripts read it directly.
+            const SECRET_MASK: &str = "********";
+            if !*show_secrets && !e.ssh.password.is_empty() {
+                e.ssh.password = SECRET_MASK.into();
+            }
             if let Some(inactive) = registry::inactive_reason(&e, registry::conn_fail_streak(&e)) {
                 println!("# inactive: {inactive}");
             }
