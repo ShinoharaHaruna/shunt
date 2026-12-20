@@ -69,7 +69,6 @@ export const ja: Dict = {
   'queue.done': '完了',
   'queue.failed': '失敗',
 
-  'task.open': '詳細',
   'task.declared': '宣言リソース',
   'task.usage': '実測',
   'task.samples': 'サンプル {n}',
@@ -109,7 +108,8 @@ export const ja: Dict = {
   'tasks.col.project': 'プロジェクト',
   'tasks.col.route': '宛先',
   'tasks.col.pushed': '投入時刻',
-  'tasks.col.outcome': '結果',
+  'tasks.col.state': '状態',
+  'tasks.st.unknown': '不明',
 
   'spool.title': 'スプール',
   'spool.error': 'スプールエラー: {err}',
@@ -121,6 +121,12 @@ export const ja: Dict = {
   'spool.col.submitted': '投入時刻',
   'spool.held': '保留',
   'spool.heldReason': '保留: {reason}',
+  'spool.staged': 'ステージ済み',
+  'spool.gone': 'スプールから消失 — 投入済みの可能性、台帳を確認',
+  'spool.col.workdir': '作業ディレクトリ',
+  'spool.col.cmd': 'コマンド',
+  'spool.col.timeout': 'タイムアウト',
+  'spool.col.retry': 'リトライ',
 
   'projects.none': 'プロジェクト未登録',
   'projects.error': 'プロジェクトエラー: {err}',

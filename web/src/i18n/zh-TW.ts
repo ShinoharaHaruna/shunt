@@ -69,7 +69,6 @@ export const zhTW: Dict = {
   'queue.done': '已完成',
   'queue.failed': '已失敗',
 
-  'task.open': '詳情',
   'task.declared': '宣告資源',
   'task.usage': '實測用量',
   'task.samples': '採樣 {n}',
@@ -108,7 +107,8 @@ export const zhTW: Dict = {
   'tasks.col.project': '專案',
   'tasks.col.route': '路由',
   'tasks.col.pushed': '推送時間',
-  'tasks.col.outcome': '結果',
+  'tasks.col.state': '狀態',
+  'tasks.st.unknown': '未知',
 
   'spool.title': 'Spool',
   'spool.error': 'spool 錯誤：{err}',
@@ -120,6 +120,12 @@ export const zhTW: Dict = {
   'spool.col.submitted': '提交時間',
   'spool.held': '保留',
   'spool.heldReason': '保留: {reason}',
+  'spool.staged': '已暫存',
+  'spool.gone': '已不在 spool 中 —— 可能已推送，見任務台帳',
+  'spool.col.workdir': '工作目錄',
+  'spool.col.cmd': '命令',
+  'spool.col.timeout': '逾時',
+  'spool.col.retry': '重試',
 
   'projects.none': '尚無專案',
   'projects.error': '專案錯誤：{err}',

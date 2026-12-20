@@ -69,7 +69,6 @@ export const fr: Dict = {
   'queue.done': 'terminée',
   'queue.failed': 'échouée',
 
-  'task.open': 'détail',
   'task.declared': 'déclaré',
   'task.usage': 'mesuré',
   'task.samples': 'échantillons {n}',
@@ -109,7 +108,8 @@ export const fr: Dict = {
   'tasks.col.project': 'projet',
   'tasks.col.route': 'route',
   'tasks.col.pushed': 'poussée',
-  'tasks.col.outcome': 'résultat',
+  'tasks.col.state': 'état',
+  'tasks.st.unknown': 'inconnu',
 
   'spool.title': 'Spool',
   'spool.error': 'erreur spool : {err}',
@@ -121,6 +121,12 @@ export const fr: Dict = {
   'spool.col.submitted': 'soumise',
   'spool.held': 'retenue',
   'spool.heldReason': 'retenue : {reason}',
+  'spool.staged': 'en spool',
+  'spool.gone': 'plus en spool — probablement poussée ; voir le ledger',
+  'spool.col.workdir': 'répertoire de travail',
+  'spool.col.cmd': 'commande',
+  'spool.col.timeout': 'délai max',
+  'spool.col.retry': 'réessais',
 
   'projects.none': 'aucun projet enregistré',
   'projects.error': 'erreur projets : {err}',

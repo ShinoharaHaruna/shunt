@@ -69,7 +69,6 @@ export const ptBR: Dict = {
   'queue.done': 'concluída',
   'queue.failed': 'falhou',
 
-  'task.open': 'detalhe',
   'task.declared': 'declarado',
   'task.usage': 'medido',
   'task.samples': 'amostras {n}',
@@ -109,7 +108,8 @@ export const ptBR: Dict = {
   'tasks.col.project': 'projeto',
   'tasks.col.route': 'rota',
   'tasks.col.pushed': 'enviada',
-  'tasks.col.outcome': 'resultado',
+  'tasks.col.state': 'estado',
+  'tasks.st.unknown': 'desconhecido',
 
   'spool.title': 'Spool',
   'spool.error': 'erro do spool: {err}',
@@ -121,6 +121,12 @@ export const ptBR: Dict = {
   'spool.col.submitted': 'submetida',
   'spool.held': 'retido',
   'spool.heldReason': 'retido: {reason}',
+  'spool.staged': 'no spool',
+  'spool.gone': 'não está mais no spool — provavelmente enviada; ver o ledger',
+  'spool.col.workdir': 'diretório de trabalho',
+  'spool.col.cmd': 'comando',
+  'spool.col.timeout': 'timeout',
+  'spool.col.retry': 'retry',
 
   'projects.none': 'nenhum projeto registrado',
   'projects.error': 'erro de projetos: {err}',

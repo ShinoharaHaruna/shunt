@@ -69,7 +69,6 @@ export const en = {
   'queue.done': 'done',
   'queue.failed': 'failed',
 
-  'task.open': 'detail',
   'task.declared': 'declared',
   'task.usage': 'measured',
   'task.samples': 'samples {n}',
@@ -109,7 +108,8 @@ export const en = {
   'tasks.col.project': 'project',
   'tasks.col.route': 'route',
   'tasks.col.pushed': 'pushed',
-  'tasks.col.outcome': 'outcome',
+  'tasks.col.state': 'state',
+  'tasks.st.unknown': 'unknown',
 
   'spool.title': 'Spool',
   'spool.error': 'spool error: {err}',
@@ -121,6 +121,12 @@ export const en = {
   'spool.col.submitted': 'submitted',
   'spool.held': 'held',
   'spool.heldReason': 'held: {reason}',
+  'spool.staged': 'staged',
+  'spool.gone': 'no longer staged — likely pushed; see the ledger',
+  'spool.col.workdir': 'workdir',
+  'spool.col.cmd': 'cmd',
+  'spool.col.timeout': 'timeout',
+  'spool.col.retry': 'retry',
 
   'projects.none': 'no projects registered',
   'projects.error': 'projects error: {err}',

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import type { ClientStatus, Declared, StatusReport, TaskUsage } from '../types'
-import { fetchScript } from '../api'
+import type { ClientStatus, SpoolEntry } from '../types'
+import { fetchScript, fetchSpool } from '../api'
+import { shortTs } from '../fmt'
 import { Card, CopyText, Dot, Empty, Muted, Pill } from './ui'
-import { DeclaredChips, LogPane, UsageChips } from './queueDetail'
+import { DeclaredChips, LogPane, UsageChips, findEntry } from './queueDetail'
 import { useI18n } from '../i18n'
 
 /** A task's script can outgrow the pane by an order of magnitude —
@@ -10,51 +11,19 @@ import { useI18n } from '../i18n'
  *  offers the rest, so one giant heredoc can't bury the log column. */
 const SCRIPT_HEAD_LINES = 80
 
-interface Found {
-  state: 'pending' | 'running' | 'done' | 'failed'
-  declared: Declared
-  usage: TaskUsage | null
-  rc?: number
-  held?: boolean
-  holdReason?: string | null
-}
-
-/** A task can sit in any of the four tracks; find which one and
- *  normalize EntryDetail vs ExitRecord into one shape. A null here
- *  is not an error — task files persist after the entry rolls off
- *  `done_recent`, and the script/log fetches below still succeed. */
-function findEntry(rep: StatusReport | null | undefined, task: string): Found | null {
-  if (!rep) return null
-  const p = rep.pending_detail.find((e) => e.name === task)
-  if (p)
-    return {
-      state: 'pending',
-      declared: p.declared,
-      usage: p.usage,
-      held: p.held,
-      holdReason: p.hold_reason,
-    }
-  const r = rep.running_detail.find((e) => e.name === task)
-  if (r)
-    return {
-      state: 'running',
-      declared: r.declared,
-      usage: r.usage,
-      held: r.held,
-      holdReason: r.hold_reason,
-    }
-  const d = rep.done_recent.find((e) => e.name === task)
-  if (d) return { state: 'done', declared: d.declared, usage: d.usage, rc: d.rc }
-  const f = rep.failed_recent.find((e) => e.name === task)
-  if (f) return { state: 'failed', declared: f.declared, usage: f.usage, rc: f.rc }
-  return null
-}
-
-/** The task's task.sh, fetched once — unlike a running log the file
- *  never grows under you. The `# shunt:`/`# shunt-env:` directive
- *  head tints signal — it's the rendered contract (id, workdir, env,
- *  timeout, retry); other comment lines fade to muted. */
-function ScriptBlock({ client, queue, name }: { client: string; queue: string; name: string }) {
+/** A task's task.sh, fetched once — unlike a running log the file
+ *  never grows under you. `load` hides where the body comes from:
+ *  a pushed task's script rides an ssh exec (`/api/script`), a
+ *  staged one's is a server-local read (`/api/spool`). The
+ *  `# shunt:`/`# shunt-env:` directive head tints signal — it's
+ *  the rendered contract; other comment lines fade to muted. */
+export function ScriptBlock({
+  label,
+  load,
+}: {
+  label: string
+  load: () => Promise<{ ok: boolean; text?: string; error?: string }>
+}) {
   const { t } = useI18n()
   const [text, setText] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
@@ -62,7 +31,7 @@ function ScriptBlock({ client, queue, name }: { client: string; queue: string; n
 
   useEffect(() => {
     let cancelled = false
-    fetchScript(client, queue, name)
+    load()
       .then((r) => {
         if (cancelled) return
         if (r.ok) {
@@ -78,7 +47,7 @@ function ScriptBlock({ client, queue, name }: { client: string; queue: string; n
     return () => {
       cancelled = true
     }
-  }, [client, queue, name])
+  }, [load])
 
   const tint = (line: string): string => {
     if (/^\s*#\s*shunt(-env)?:/.test(line)) return 'text-signal-fg'
@@ -93,7 +62,7 @@ function ScriptBlock({ client, queue, name }: { client: string; queue: string; n
     <div className="rounded-xl border border-edge bg-canvas/60 p-3">
       <div className="mb-2 flex items-center gap-2 text-[11px]">
         <Dot tone="signal" />
-        <span className="font-num text-ink-2">task.sh</span>
+        <span className="font-num text-ink-2">{label}</span>
         <Muted>{t('common.script')}</Muted>
       </div>
       <div className="max-h-[36rem] overflow-y-auto pr-1">
@@ -121,6 +90,81 @@ function ScriptBlock({ client, queue, name }: { client: string; queue: string; n
           {all ? t('task.collapse') : t('task.showAll', { n: lines.length })}
         </button>
       )}
+    </div>
+  )
+}
+
+/** A staged task's detail (`#/spool/<id>`) — the same lifecycle
+ *  page as TaskPage, one stage earlier: nothing has reached the
+ *  box yet, so there is no log and the script is a server-local
+ *  read. Meta comes from the snapshot's spool section; an entry
+ *  that vanished mid-view was likely pushed — the ledger holds it. */
+export function SpoolPage({ id, spool }: { id: string; spool?: SpoolEntry[] }) {
+  const { t } = useI18n()
+  const entry = spool?.find((e) => e.id === id)
+  const m = entry?.meta
+  const declared = {
+    gpu_mem_mb: m?.gpu_mem_mb ?? undefined,
+    ram_mb: m?.ram_mb ?? undefined,
+    cpu_cores: m?.cpu_cores ?? undefined,
+    retry: m?.retry ?? undefined,
+  }
+  const metaRows: [string, string | undefined][] = [
+    [t('spool.col.project'), entry?.project],
+    [t('spool.col.route'), entry ? `${entry.client}→${entry.queue}` : undefined],
+    [t('spool.col.slug'), m?.slug],
+    [t('spool.col.submitted'), entry ? shortTs(entry.submitted_at) : undefined],
+    [t('spool.col.workdir'), m?.workdir ?? undefined],
+    [t('spool.col.cmd'), m?.cmd?.length ? m.cmd.join(' ') : undefined],
+    [t('spool.col.timeout'), m?.timeout_s ? `${m.timeout_s}s` : undefined],
+    [t('spool.col.retry'), m?.retry ? `${m.retry}` : undefined],
+  ]
+  return (
+    <div>
+      <a href="#/tasks" className="text-[11px] text-ink-4 transition-colors hover:text-ink-2">
+        ‹ {t('nav.tasks')}
+      </a>
+      <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2">
+        <h2 className="text-lg font-semibold tracking-tight text-ink-1">
+          <CopyText text={id} />
+        </h2>
+        <Pill tone="signal">{t('spool.staged')}</Pill>
+        {entry?.hold != null && (
+          <Pill tone="amber">
+            {entry.hold ? t('spool.heldReason', { reason: entry.hold }) : t('spool.held')}
+          </Pill>
+        )}
+        {entry?.hold_on_box != null && (
+          <Pill tone="amber">
+            {entry.hold_on_box
+              ? t('spool.heldReason', { reason: entry.hold_on_box })
+              : t('spool.held')}
+          </Pill>
+        )}
+      </div>
+      {entry === undefined && <Muted className="mt-1 block text-[11px]">{t('spool.gone')}</Muted>}
+      <dl className="mt-4 grid max-w-2xl grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-[12px]">
+        {metaRows.map(([k, v]) => (
+          <div key={k} className="contents">
+            <dt className="text-ink-4">{k}</dt>
+            <dd className="font-num min-w-0 truncate text-ink-2" title={v}>
+              {v ?? '—'}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {(declared.gpu_mem_mb ?? declared.ram_mb ?? declared.cpu_cores ?? declared.retry) !==
+        undefined && (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          <DeclaredChips d={declared} />
+        </div>
+      )}
+      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+        <ScriptBlock label={`${id}.sh`} load={() => fetchSpool(id)} />
+        <div className="flex items-center justify-center rounded-xl border border-edge bg-canvas/60 p-3">
+          <Muted>{t('task.noLog')}</Muted>
+        </div>
+      </div>
     </div>
   )
 }
@@ -205,7 +249,7 @@ export function TaskPage({
         </div>
       </div>
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
-        <ScriptBlock client={client} queue={queue} name={task} />
+        <ScriptBlock label="task.sh" load={() => fetchScript(client, queue, task)} />
         {found?.state === 'pending' ? (
           <div className="flex items-center justify-center rounded-xl border border-edge bg-canvas/60 p-3">
             <Muted>{t('task.noLog')}</Muted>

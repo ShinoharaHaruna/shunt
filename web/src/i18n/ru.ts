@@ -69,7 +69,6 @@ export const ru: Dict = {
   'queue.done': 'завершено',
   'queue.failed': 'сбой',
 
-  'task.open': 'детали',
   'task.declared': 'заявлено',
   'task.usage': 'измерено',
   'task.samples': 'замеры {n}',
@@ -109,7 +108,8 @@ export const ru: Dict = {
   'tasks.col.project': 'проект',
   'tasks.col.route': 'маршрут',
   'tasks.col.pushed': 'доставлено',
-  'tasks.col.outcome': 'результат',
+  'tasks.col.state': 'состояние',
+  'tasks.st.unknown': 'неизвестно',
 
   'spool.title': 'Spool',
   'spool.error': 'ошибка spool: {err}',
@@ -121,6 +121,12 @@ export const ru: Dict = {
   'spool.col.submitted': 'отправлено',
   'spool.held': 'придержано',
   'spool.heldReason': 'придержано: {reason}',
+  'spool.staged': 'в spool',
+  'spool.gone': 'больше не в spool — скорее всего доставлено, см. журнал задач',
+  'spool.col.workdir': 'рабочий каталог',
+  'spool.col.cmd': 'команда',
+  'spool.col.timeout': 'таймаут',
+  'spool.col.retry': 'повторы',
 
   'projects.none': 'нет зарегистрированных проектов',
   'projects.error': 'ошибка проектов: {err}',

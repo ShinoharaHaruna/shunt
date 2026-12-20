@@ -140,8 +140,25 @@ export interface SpoolEntry {
   qroot?: string | null
   hold?: string | null
   hold_on_box?: string | null
-  meta: { slug: string; [k: string]: unknown }
+  meta: TaskMeta
   submitted_at: string
+}
+
+/** The staged task spec — rendered by `stage()` into the task.sh
+ *  head directives; declared resources are annotations only. */
+export interface TaskMeta {
+  id?: string | null
+  slug: string
+  guard?: string | null
+  workdir?: string | null
+  env?: Record<string, string>
+  cmd?: string[]
+  timeout_s?: number | null
+  retry?: number | null
+  retry_delay_s?: number | null
+  gpu_mem_mb?: number | null
+  ram_mb?: number | null
+  cpu_cores?: number | null
 }
 
 export interface TaskRecord {

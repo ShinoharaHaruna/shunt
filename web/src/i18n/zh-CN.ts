@@ -69,7 +69,6 @@ export const zhCN: Dict = {
   'queue.done': '已完成',
   'queue.failed': '已失败',
 
-  'task.open': '详情',
   'task.declared': '声明资源',
   'task.usage': '实测用量',
   'task.samples': '采样 {n}',
@@ -108,7 +107,8 @@ export const zhCN: Dict = {
   'tasks.col.project': '项目',
   'tasks.col.route': '路由',
   'tasks.col.pushed': '推送时间',
-  'tasks.col.outcome': '结果',
+  'tasks.col.state': '状态',
+  'tasks.st.unknown': '未知',
 
   'spool.title': '暂存池',
   'spool.error': '暂存池错误：{err}',
@@ -120,6 +120,12 @@ export const zhCN: Dict = {
   'spool.col.submitted': '提交时间',
   'spool.held': '挂起',
   'spool.heldReason': '挂起: {reason}',
+  'spool.staged': '已暂存',
+  'spool.gone': '已不在暂存池 —— 可能已推送，见任务台账',
+  'spool.col.workdir': '工作目录',
+  'spool.col.cmd': '命令',
+  'spool.col.timeout': '超时',
+  'spool.col.retry': '重试',
 
   'projects.none': '暂无项目',
   'projects.error': '项目错误：{err}',

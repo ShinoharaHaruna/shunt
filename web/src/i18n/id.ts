@@ -69,7 +69,6 @@ export const id: Dict = {
   'queue.done': 'selesai',
   'queue.failed': 'gagal',
 
-  'task.open': 'detail',
   'task.declared': 'dideklarasikan',
   'task.usage': 'terukur',
   'task.samples': 'sampel {n}',
@@ -109,7 +108,8 @@ export const id: Dict = {
   'tasks.col.project': 'proyek',
   'tasks.col.route': 'rute',
   'tasks.col.pushed': 'terkirim',
-  'tasks.col.outcome': 'hasil',
+  'tasks.col.state': 'status',
+  'tasks.st.unknown': 'tidak diketahui',
 
   'spool.title': 'Spool',
   'spool.error': 'error spool: {err}',
@@ -121,6 +121,12 @@ export const id: Dict = {
   'spool.col.submitted': 'dikirim',
   'spool.held': 'ditahan',
   'spool.heldReason': 'ditahan: {reason}',
+  'spool.staged': 'di spool',
+  'spool.gone': 'tidak lagi di spool — kemungkinan terkirim; lihat ledger',
+  'spool.col.workdir': 'direktori kerja',
+  'spool.col.cmd': 'perintah',
+  'spool.col.timeout': 'timeout',
+  'spool.col.retry': 'retry',
 
   'projects.none': 'belum ada proyek terdaftar',
   'projects.error': 'error proyek: {err}',

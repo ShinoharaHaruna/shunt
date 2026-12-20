@@ -69,7 +69,6 @@ export const ko: Dict = {
   'queue.done': '완료',
   'queue.failed': '실패',
 
-  'task.open': '상세',
   'task.declared': '선언 리소스',
   'task.usage': '실측',
   'task.samples': '샘플 {n}',
@@ -109,7 +108,8 @@ export const ko: Dict = {
   'tasks.col.project': '프로젝트',
   'tasks.col.route': 'route',
   'tasks.col.pushed': 'push됨',
-  'tasks.col.outcome': '결과',
+  'tasks.col.state': '상태',
+  'tasks.st.unknown': '알 수 없음',
 
   'spool.title': 'Spool',
   'spool.error': 'spool 오류: {err}',
@@ -121,6 +121,12 @@ export const ko: Dict = {
   'spool.col.submitted': '제출됨',
   'spool.held': '보류',
   'spool.heldReason': '보류: {reason}',
+  'spool.staged': '스테이징됨',
+  'spool.gone': '스테이징 해제됨 — push된 것으로 보임, ledger 확인',
+  'spool.col.workdir': '작업 디렉터리',
+  'spool.col.cmd': '명령',
+  'spool.col.timeout': 'timeout',
+  'spool.col.retry': 'retry',
 
   'projects.none': '등록된 프로젝트 없음',
   'projects.error': '프로젝트 오류: {err}',

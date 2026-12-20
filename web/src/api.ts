@@ -48,6 +48,18 @@ export async function fetchScript(
   return (await r.json()) as { ok: boolean; text?: string; error?: string }
 }
 
+/** The staged task.sh body for a spool entry — a server-local file
+ *  read, unlike fetchScript which ssh's to the box. */
+export async function fetchSpool(
+  id: string,
+): Promise<{ ok: boolean; text?: string; error?: string }> {
+  const u = new URL(`/api/spool/${encodeURIComponent(id)}`, location.origin)
+  const token = getToken()
+  if (token !== null) u.searchParams.set('token', token)
+  const r = await fetch(u)
+  return (await r.json()) as { ok: boolean; text?: string; error?: string }
+}
+
 /** The one non-GET call selects a server-defined read-only probe.
  *  Token rides the header — keeping it out of the URL avoids logs
  *  and Referer headers. */

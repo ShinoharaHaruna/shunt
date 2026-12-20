@@ -9,6 +9,9 @@ export interface Route {
   task?: string
   /** '#/rooms/<name>' selection. */
   room?: string
+  /** '#/spool/<id>' — a staged entry's detail; stays under the
+   *  `tasks` page (spool and ledger share it). */
+  spool?: string
 }
 
 export function parseHash(hash: string): Route {
@@ -20,6 +23,8 @@ export function parseHash(hash: string): Route {
       return { page: 'queues', client: parts[1], queue: parts[2], task: parts[3] }
     case 'tasks':
       return { page: 'tasks' }
+    case 'spool':
+      return { page: 'tasks', spool: parts[1] }
     case 'rooms':
       return { page: 'rooms', room: parts[1] }
     default:

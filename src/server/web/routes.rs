@@ -53,6 +53,7 @@ pub(super) fn handle(mut stream: TcpStream, latest: &Latest, hub: &ws::Hub, toke
         p if p.starts_with("/api/room/") => room_route(&mut stream, p.trim_start_matches("/api/room/")),
         p if p.starts_with("/api/logs/") => logs_route(&mut stream, p, &req.query),
         p if p.starts_with("/api/script/") => script_route(&mut stream, p, &req.query),
+        p if p.starts_with("/api/spool/") => spool_route(&mut stream, p),
         p => spa_route(&mut stream, p),
     }
 }
@@ -133,6 +134,17 @@ fn script_route(stream: &mut TcpStream, path: &str, query: &str) -> Result<()> {
     let queue = segs.get(1).copied().filter(|q| !q.is_empty());
     let name = http::query_param(query, "name").unwrap_or_default();
     match snapshot::script(client, queue, &name) {
+        Ok(text) => http::json(stream, 200, &json!({"ok": true, "text": text})),
+        Err(e) => http::json(stream, 200, &json!({"ok": false, "error": format!("{e:#}")})),
+    }
+}
+
+/// `/api/spool/<id>` — the staged task.sh body verbatim (server-local
+/// read: the entry has not been pushed yet, so there is nothing to
+/// ssh for). Same text-op shape as `/api/logs` and `/api/script`.
+fn spool_route(stream: &mut TcpStream, path: &str) -> Result<()> {
+    let id = path.trim_start_matches("/api/spool/");
+    match crate::server::spool::body(id) {
         Ok(text) => http::json(stream, 200, &json!({"ok": true, "text": text})),
         Err(e) => http::json(stream, 200, &json!({"ok": false, "error": format!("{e:#}")})),
     }

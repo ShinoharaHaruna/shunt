@@ -1,10 +1,50 @@
 import { useEffect, useRef, useState } from 'react'
-import type { EntryDetail, ExitRecord, StatusReport } from '../types'
+import type { Declared, EntryDetail, ExitRecord, StatusReport, TaskUsage } from '../types'
 import { mibToGib } from '../fmt'
 import { fetchLogs } from '../api'
-import { Bar, CopyText, Dot, Empty, Muted, Pill } from './ui'
+import { Bar, Dot, Empty, Muted, Pill } from './ui'
 import type { Tone } from './ui'
 import { useI18n } from '../i18n'
+
+export interface Found {
+  state: 'pending' | 'running' | 'done' | 'failed'
+  declared: Declared
+  usage: TaskUsage | null
+  rc?: number
+  held?: boolean
+  holdReason?: string | null
+}
+
+/** A task can sit in any of the four tracks; find which one and
+ *  normalize EntryDetail vs ExitRecord into one shape. A null here
+ *  is not an error — task files persist after the entry rolls off
+ *  `done_recent`, and script/log fetches still succeed. */
+export function findEntry(rep: StatusReport | null | undefined, task: string): Found | null {
+  if (!rep) return null
+  const p = rep.pending_detail.find((e) => e.name === task)
+  if (p)
+    return {
+      state: 'pending',
+      declared: p.declared,
+      usage: p.usage,
+      held: p.held,
+      holdReason: p.hold_reason,
+    }
+  const r = rep.running_detail.find((e) => e.name === task)
+  if (r)
+    return {
+      state: 'running',
+      declared: r.declared,
+      usage: r.usage,
+      held: r.held,
+      holdReason: r.hold_reason,
+    }
+  const d = rep.done_recent.find((e) => e.name === task)
+  if (d) return { state: 'done', declared: d.declared, usage: d.usage, rc: d.rc }
+  const f = rep.failed_recent.find((e) => e.name === task)
+  if (f) return { state: 'failed', declared: f.declared, usage: f.usage, rc: f.rc }
+  return null
+}
 
 function barTone(pct: number): Tone {
   return pct > 95 ? 'rose' : pct > 80 ? 'amber' : 'signal'
@@ -149,9 +189,9 @@ export function UsageChips({ u }: { u: NonNullable<EntryDetail['usage']> }) {
   )
 }
 
-/** Expandable pending/running entry list with declared+usage chips
- *  and a per-entry open hook: `onOpen` drills into the task detail
- *  page, which owns script and log for every track. */
+/** Expandable pending/running entry list with declared+usage chips.
+ *  The whole row drills into the task detail page via `onOpen`;
+ *  click-to-copy lives there on the page title. */
 export function EntryList({
   label,
   entries,
@@ -162,7 +202,6 @@ export function EntryList({
   onOpen?: (name: string) => void
 }) {
   const { t } = useI18n()
-  const hint = t('task.open')
   if (entries.length === 0) return null
   return (
     <details className="group">
@@ -193,22 +232,7 @@ export function EntryList({
                   onOpen ? 'cursor-pointer hover:bg-hover-2 hover:ring-edge' : ''
                 }`}
               >
-                <div className="flex items-center gap-1">
-                  {/* name stays a copy button — stop the click from
-                      also opening the log */}
-                  <span
-                    onClick={(ev) => ev.stopPropagation()}
-                    onKeyDown={(ev) => ev.stopPropagation()}
-                  >
-                    <CopyText text={e.name} className="text-xs text-ink-2" />
-                  </span>
-                  <span className="flex-1" />
-                  {onOpen && (
-                    <span className="text-[10px] text-ink-4 transition-colors group-hover/entry:text-signal-fg">
-                      {hint} ▸
-                    </span>
-                  )}
-                </div>
+                <span className="font-num text-xs text-ink-2">{e.name}</span>
                 <div className="mt-1 flex flex-wrap gap-1">
                   {e.held && (
                     <Pill tone="amber">
@@ -260,21 +284,14 @@ export function RecentList({
                 }
               : undefined
           }
-          className={`group/x inline-flex items-center gap-1 rounded-md px-1 -mx-1 transition-colors ${
+          className={`inline-flex items-center gap-1 rounded-md px-1 -mx-1 transition-colors ${
             onOpen ? 'cursor-pointer hover:bg-hover-2' : ''
           }`}
         >
-          <span onClick={(ev) => ev.stopPropagation()} onKeyDown={(ev) => ev.stopPropagation()}>
-            <CopyText text={x.name} className="max-w-36 text-ink-3" />
-          </span>
+          <span className="font-num max-w-36 truncate text-ink-3">{x.name}</span>
           <Pill tone={x.rc === 0 && tone === 'emerald' ? 'emerald' : 'rose'}>
             <span className="font-num">rc={x.rc}</span>
           </Pill>
-          {onOpen && (
-            <span className="text-[10px] text-ink-4 opacity-0 transition-opacity group-hover/x:opacity-100">
-              ▸
-            </span>
-          )}
         </span>
       ))}
       {items.length > 6 && <Muted>+{items.length - 6}</Muted>}

@@ -8,7 +8,7 @@ import { Card, Dot, Empty, SectionHeading } from './components/ui'
 import { ClientCard } from './components/ClientCard'
 import { ProjectsPanel } from './components/ProjectsPanel'
 import { QueuesPage } from './components/QueuesPage'
-import { TaskPage } from './components/TaskPage'
+import { SpoolPage, TaskPage } from './components/TaskPage'
 import { SpoolPanel } from './components/SpoolPanel'
 import { TasksPanel } from './components/TasksPanel'
 import { RoomsPanel } from './components/RoomsPanel'
@@ -441,10 +441,12 @@ export default function App() {
       case 'tasks':
         return local === null ? (
           <WaitCard />
+        ) : route.spool ? (
+          <SpoolPage key={route.spool} id={route.spool} spool={local.spool.entries} />
         ) : (
           <div className="space-y-10">
             <SpoolPanel spool={local.spool} />
-            <TasksPanel tasks={local.tasks} />
+            <TasksPanel tasks={local.tasks} clients={snap?.clients ?? null} />
           </div>
         )
       case 'rooms':
