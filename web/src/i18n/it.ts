@@ -4,6 +4,7 @@ export const it: Dict = {
   'app.name': 'shunt',
 
   'nav.machines': 'Macchine',
+  'nav.projects': 'Progetti',
   'nav.queues': 'Code',
   'nav.tasks': 'Task',
   'nav.rooms': 'Stanze',
@@ -120,6 +121,12 @@ export const it: Dict = {
   'spool.col.submitted': 'sottomesso',
   'spool.held': 'trattenuto',
   'spool.heldReason': 'trattenuto: {reason}',
+
+  'projects.none': 'nessun progetto registrato',
+  'projects.error': 'errore progetti: {err}',
+  'projects.unbound': 'client non registrato',
+  'projects.noBindings': 'nessun client associato',
+  'projects.defaultEnv': 'env predefinito',
 
   'rooms.none': 'nessuna stanza',
   'rooms.error': 'errore stanze: {err}',

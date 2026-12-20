@@ -4,6 +4,7 @@ export const zhTW: Dict = {
   'app.name': 'shunt',
 
   'nav.machines': '機器',
+  'nav.projects': '專案',
   'nav.queues': '佇列',
   'nav.tasks': '任務',
   'nav.rooms': '房間',
@@ -119,6 +120,12 @@ export const zhTW: Dict = {
   'spool.col.submitted': '提交時間',
   'spool.held': '保留',
   'spool.heldReason': '保留: {reason}',
+
+  'projects.none': '尚無專案',
+  'projects.error': '專案錯誤：{err}',
+  'projects.unbound': 'client 未註冊',
+  'projects.noBindings': '無 client 綁定',
+  'projects.defaultEnv': '預設環境變數',
 
   'rooms.none': '尚無房間',
   'rooms.error': '房間錯誤：{err}',

@@ -4,6 +4,7 @@ export const id: Dict = {
   'app.name': 'shunt',
 
   'nav.machines': 'Mesin',
+  'nav.projects': 'Proyek',
   'nav.queues': 'Queue',
   'nav.tasks': 'Tugas',
   'nav.rooms': 'Ruang',
@@ -120,6 +121,12 @@ export const id: Dict = {
   'spool.col.submitted': 'dikirim',
   'spool.held': 'ditahan',
   'spool.heldReason': 'ditahan: {reason}',
+
+  'projects.none': 'belum ada proyek terdaftar',
+  'projects.error': 'error proyek: {err}',
+  'projects.unbound': 'client tidak terdaftar',
+  'projects.noBindings': 'tidak ada binding client',
+  'projects.defaultEnv': 'env default',
 
   'rooms.none': 'belum ada ruang',
   'rooms.error': 'error ruang: {err}',

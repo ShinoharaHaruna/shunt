@@ -4,6 +4,7 @@ export const en = {
   'app.name': 'shunt',
 
   'nav.machines': 'Machines',
+  'nav.projects': 'Projects',
   'nav.queues': 'Queues',
   'nav.tasks': 'Tasks',
   'nav.rooms': 'Rooms',
@@ -120,6 +121,12 @@ export const en = {
   'spool.col.submitted': 'submitted',
   'spool.held': 'held',
   'spool.heldReason': 'held: {reason}',
+
+  'projects.none': 'no projects registered',
+  'projects.error': 'projects error: {err}',
+  'projects.unbound': 'client not registered',
+  'projects.noBindings': 'no client bindings',
+  'projects.defaultEnv': 'default env',
 
   'rooms.none': 'no rooms',
   'rooms.error': 'rooms error: {err}',

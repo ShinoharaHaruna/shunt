@@ -4,6 +4,7 @@ export const zhCN: Dict = {
   'app.name': 'shunt',
 
   'nav.machines': '机器',
+  'nav.projects': '项目',
   'nav.queues': '队列',
   'nav.tasks': '任务',
   'nav.rooms': '房间',
@@ -119,6 +120,12 @@ export const zhCN: Dict = {
   'spool.col.submitted': '提交时间',
   'spool.held': '挂起',
   'spool.heldReason': '挂起: {reason}',
+
+  'projects.none': '暂无项目',
+  'projects.error': '项目错误：{err}',
+  'projects.unbound': 'client 未注册',
+  'projects.noBindings': '无 client 绑定',
+  'projects.defaultEnv': '默认环境变量',
 
   'rooms.none': '暂无房间',
   'rooms.error': '房间错误：{err}',

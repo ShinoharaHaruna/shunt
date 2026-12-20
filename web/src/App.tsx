@@ -6,6 +6,7 @@ import type { Route } from './nav'
 import { hhmm } from './fmt'
 import { Card, Dot, Empty, SectionHeading } from './components/ui'
 import { ClientCard } from './components/ClientCard'
+import { ProjectsPanel } from './components/ProjectsPanel'
 import { QueuesPage } from './components/QueuesPage'
 import { TaskPage } from './components/TaskPage'
 import { SpoolPanel } from './components/SpoolPanel'
@@ -431,6 +432,12 @@ export default function App() {
             sel={route.client && route.queue ? { client: route.client, queue: route.queue } : null}
           />
         )
+      case 'projects':
+        return local === null ? (
+          <WaitCard />
+        ) : (
+          <ProjectsPanel projects={local.projects} clients={snap?.clients ?? null} />
+        )
       case 'tasks':
         return local === null ? (
           <WaitCard />
@@ -473,6 +480,7 @@ export default function App() {
         </div>
         <nav className="mt-6 space-y-0.5">
           <NavItem label={t('nav.machines')} href="#/machines" active={route.page === 'machines'} />
+          <NavItem label={t('nav.projects')} href="#/projects" active={route.page === 'projects'} />
           <NavItem
             label={t('nav.queues')}
             href="#/queues"
@@ -522,6 +530,11 @@ export default function App() {
               label={t('nav.machines')}
               href="#/machines"
               active={route.page === 'machines'}
+            />
+            <NavItem
+              label={t('nav.projects')}
+              href="#/projects"
+              active={route.page === 'projects'}
             />
             <NavItem
               label={t('nav.queues')}

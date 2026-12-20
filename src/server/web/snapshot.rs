@@ -26,8 +26,10 @@ pub fn clients_section() -> Value {
 }
 
 /// Fast section: server-local state — spool contents, the task
-/// ledger's newest 100 entries (newest first), and the room
-/// listings (all rooms; unread computed for `admin`).
+/// ledger's newest 100 entries (newest first), the room
+/// listings (all rooms; unread computed for `admin`), and the
+/// project registry rows (bindings to clients included — the
+/// dashboard cross-references them against the clients section).
 pub fn local_section() -> Value {
     let spool = match crate::server::spool::list() {
         Ok(v) => json!({"entries": v}),
@@ -41,7 +43,11 @@ pub fn local_section() -> Value {
         Ok(l) => json!(l),
         Err(e) => json!({"error": format!("{e:#}")}),
     };
-    json!({"spool": spool, "tasks": tasks, "rooms": rooms})
+    let projects = match crate::server::registry::list_names("projects").and_then(|names| names.iter().map(|n| crate::server::registry::load_project(n)).collect::<anyhow::Result<Vec<_>>>()) {
+        Ok(v) => json!({"entries": v}),
+        Err(e) => json!({"error": format!("{e:#}")}),
+    };
+    json!({"spool": spool, "tasks": tasks, "rooms": rooms, "projects": projects})
 }
 
 /// One room's roster view plus the newest `tail` messages of the

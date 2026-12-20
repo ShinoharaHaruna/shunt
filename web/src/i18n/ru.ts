@@ -4,6 +4,7 @@ export const ru: Dict = {
   'app.name': 'shunt',
 
   'nav.machines': 'Машины',
+  'nav.projects': 'Проекты',
   'nav.queues': 'Очереди',
   'nav.tasks': 'Задачи',
   'nav.rooms': 'Комнаты',
@@ -120,6 +121,12 @@ export const ru: Dict = {
   'spool.col.submitted': 'отправлено',
   'spool.held': 'придержано',
   'spool.heldReason': 'придержано: {reason}',
+
+  'projects.none': 'нет зарегистрированных проектов',
+  'projects.error': 'ошибка проектов: {err}',
+  'projects.unbound': 'клиент не зарегистрирован',
+  'projects.noBindings': 'нет привязок клиентов',
+  'projects.defaultEnv': 'env по умолчанию',
 
   'rooms.none': 'нет комнат',
   'rooms.error': 'ошибка комнат: {err}',

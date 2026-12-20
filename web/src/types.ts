@@ -13,6 +13,24 @@ export interface LocalSection {
   spool: { entries?: SpoolEntry[]; error?: string }
   tasks: { entries?: TaskRecord[]; error?: string }
   rooms: Listings | { error: string }
+  projects: { entries?: ProjectEntry[]; error?: string }
+}
+
+/** Registry project row — `[[bind]]` edges tie a project to a
+ *  client+queue with a workdir and env overlay (design.md §4.1). */
+export interface ProjectEntry {
+  name: string
+  desc: string
+  repo: string
+  defaults: { env: Record<string, string> }
+  bind: Binding[]
+}
+
+export interface Binding {
+  client: string
+  queue: string
+  workdir: string
+  env: Record<string, string>
 }
 
 export interface ClientStatus {

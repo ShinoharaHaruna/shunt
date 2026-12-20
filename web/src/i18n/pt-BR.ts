@@ -4,6 +4,7 @@ export const ptBR: Dict = {
   'app.name': 'shunt',
 
   'nav.machines': 'Máquinas',
+  'nav.projects': 'Projetos',
   'nav.queues': 'Queues',
   'nav.tasks': 'Tarefas',
   'nav.rooms': 'Salas',
@@ -120,6 +121,12 @@ export const ptBR: Dict = {
   'spool.col.submitted': 'submetida',
   'spool.held': 'retido',
   'spool.heldReason': 'retido: {reason}',
+
+  'projects.none': 'nenhum projeto registrado',
+  'projects.error': 'erro de projetos: {err}',
+  'projects.unbound': 'client não registrado',
+  'projects.noBindings': 'nenhum client vinculado',
+  'projects.defaultEnv': 'env padrão',
 
   'rooms.none': 'nenhuma sala',
   'rooms.error': 'erro de salas: {err}',

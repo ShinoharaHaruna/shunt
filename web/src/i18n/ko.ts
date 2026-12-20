@@ -4,6 +4,7 @@ export const ko: Dict = {
   'app.name': 'shunt',
 
   'nav.machines': '머신',
+  'nav.projects': '프로젝트',
   'nav.queues': 'Queues',
   'nav.tasks': 'Tasks',
   'nav.rooms': 'Rooms',
@@ -120,6 +121,12 @@ export const ko: Dict = {
   'spool.col.submitted': '제출됨',
   'spool.held': '보류',
   'spool.heldReason': '보류: {reason}',
+
+  'projects.none': '등록된 프로젝트 없음',
+  'projects.error': '프로젝트 오류: {err}',
+  'projects.unbound': 'client 미등록',
+  'projects.noBindings': 'client 바인딩 없음',
+  'projects.defaultEnv': '기본 env',
 
   'rooms.none': 'room 없음',
   'rooms.error': 'room 오류: {err}',

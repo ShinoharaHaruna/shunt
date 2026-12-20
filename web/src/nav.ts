@@ -1,4 +1,4 @@
-export type Page = 'machines' | 'queues' | 'tasks' | 'rooms'
+export type Page = 'machines' | 'projects' | 'queues' | 'tasks' | 'rooms'
 
 export interface Route {
   page: Page
@@ -14,6 +14,8 @@ export interface Route {
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent)
   switch (parts[0]) {
+    case 'projects':
+      return { page: 'projects' }
     case 'queues':
       return { page: 'queues', client: parts[1], queue: parts[2], task: parts[3] }
     case 'tasks':

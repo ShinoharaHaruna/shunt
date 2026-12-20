@@ -4,6 +4,7 @@ export const ja: Dict = {
   'app.name': 'shunt',
 
   'nav.machines': 'マシン',
+  'nav.projects': 'プロジェクト',
   'nav.queues': 'キュー',
   'nav.tasks': 'タスク',
   'nav.rooms': 'ルーム',
@@ -120,6 +121,12 @@ export const ja: Dict = {
   'spool.col.submitted': '投入時刻',
   'spool.held': '保留',
   'spool.heldReason': '保留: {reason}',
+
+  'projects.none': 'プロジェクト未登録',
+  'projects.error': 'プロジェクトエラー: {err}',
+  'projects.unbound': 'クライアント未登録',
+  'projects.noBindings': 'クライアントのバインドなし',
+  'projects.defaultEnv': 'デフォルト環境変数',
 
   'rooms.none': 'ルームなし',
   'rooms.error': 'ルームエラー: {err}',
